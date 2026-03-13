@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Aqua Tilter - Free HTML5 Game</title>
+  <meta name="description" content="Play Aqua Tilter - Tap to shift balance and keep the underwater beam steady as colors pulse and shift.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a1628">
+  <link rel="canonical" href="https://balinti.github.io/aqua-tilter/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Aqua Tilter - Free HTML5 Game">
+  <meta property="og:description" content="Tap to shift balance and keep the underwater beam steady as colors pulse and shift.">
+  <meta property="og:url" content="https://balinti.github.io/aqua-tilter/">
+  <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%230a1628'/%3E%3Cellipse cx='600' cy='315' rx='300' ry='40' fill='none' stroke='%2300cfff' stroke-width='8'/%3E%3Ccircle cx='600' cy='315' r='28' fill='%2300cfff' opacity='0.9'/%3E%3Ctext x='600' y='200' font-family='Arial' font-size='72' font-weight='bold' fill='%2300cfff' text-anchor='middle'%3EAQUA TILTER%3C/text%3E%3Ctext x='600' y='460' font-family='Arial' font-size='32' fill='%23aadeff' text-anchor='middle'%3ETide Locks%3C/text%3E%3C/svg%3E">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aqua Tilter - Free HTML5 Game">
+  <meta name="twitter:description" content="Tap to shift balance and keep the underwater beam steady as colors pulse and shift.">
+  <meta name="twitter:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%230a1628'/%3E%3Cellipse cx='600' cy='315' rx='300' ry='40' fill='none' stroke='%2300cfff' stroke-width='8'/%3E%3Ccircle cx='600' cy='315' r='28' fill='%2300cfff' opacity='0.9'/%3E%3Ctext x='600' y='200' font-family='Arial' font-size='72' font-weight='bold' fill='%2300cfff' text-anchor='middle'%3EAQUA TILTER%3C/text%3E%3Ctext x='600' y='460' font-family='Arial' font-size='32' fill='%23aadeff' text-anchor='middle'%3ETide Locks%3C/text%3E%3C/svg%3E">
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #050d1a;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    #gameWrapper {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      touch-action: none;
+      cursor: pointer;
+    }
+    #seoBlock {
+      width: 100%;
+      max-width: 420px;
+      margin-top: 12px;
+      padding: 0 8px 24px;
+      color: #4a7a9b;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    #seoBlock summary {
+      cursor: pointer;
+      color: #2a8fd4;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 6px 0;
+      user-select: none;
+    }
+    #seoBlock details[open] summary { color: #5bb8f5; }
+    #seoBlock p { margin-top: 8px; }
+    #seoBlock h2 { font-size: 13px; color: #3a9fd4; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div id="gameWrapper">
+  <canvas id="gameCanvas"></canvas>
+  <div id="seoBlock">
+    <details>
+      <summary>About Aqua Tilter: Tide Locks</summary>
+      <h2>How to Play</h2>
+      <p>Aqua Tilter is a free browser-based hyper-casual game. You control a submerged balance beam with a glowing anchor puck that slides along it. One tap or click triggers an "Anchor Pulse" — the puck instantly dashes to the opposite side, creating torque that tilts the beam.</p>
+      <p>Your goal: keep the beam angle inside the glowing safe window. If the beam tilts too far into the red danger zone for more than 0.25 seconds, the beam breaks and the game is over.</p>
+      <h2>Controls</h2>
+      <p>Tap / Click anywhere, or press Space / Enter to perform an Anchor Pulse.</p>
+      <h2>Color Phases</h2>
+      <p><strong>Blue (Slip Tide):</strong> Low damping, extra drift. <strong>Green (Heavy Tide):</strong> Higher inertia, slower response. <strong>Coral (Gust Tide):</strong> Current gusts push the beam — watch for the arrow telegraph and counter with taps. <strong>Purple (Reverse Tide):</strong> Torque is inverted — high points but tricky!</p>
+      <h2>Scoring</h2>
+      <p>Earn points every frame inside the safe window. Collect pearls for bonus points and multiplier charge. Pull off near-miss SAVE recoveries for big bonuses. Reach Storm Mode at 75s+ for maximum challenge and rewards.</p>
+    </details>
+  </div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+// ─── Canvas Setup ───────────────────────────────────────────────────────────
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const MAX_DPR = 2;
+const DPR = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+const BASE_W = 420;
+const BASE_H = 750;
+
+canvas.width = BASE_W * DPR;
+canvas.height = BASE_H * DPR;
+canvas.style.width = BASE_W + 'px';
+canvas.style.height = BASE_H + 'px';
+ctx.scale(DPR, DPR);
+
+const W = BASE_W;
+const H = BASE_H;
+
+// ─── Constants ───────────────────────────────────────────────────────────────
+const LS_KEY = 'aquaTilterHigh';
+const TAP_COOLDOWN = 120; // ms minimum between taps (spam drain threshold)
+const GAMEOVER_LOCKOUT = 1000; // ms before retry accepted
+const FAIL_GRACE = 250; // ms beam can be in danger before game over
+
+const PHASES = {
+  BLUE: {
+    name: 'Slip Tide', hue: 200,
+    damping: 0.94, inertia: 1.0, gustStrength: 0,
+    reverseMultiplier: 1, icon: '💧'
+  },
+  GREEN: {
+    name: 'Heavy Tide', hue: 140,
+    damping: 0.88, inertia: 1.8, gustStrength: 0,
+    reverseMultiplier: 1, icon: '⚓'
+  },
+  CORAL: {
+    name: 'Gust Tide', hue: 15,
+    damping: 0.91, inertia: 1.2, gustStrength: 0.018,
+    reverseMultiplier: 1, icon: '🌊'
+  },
+  PURPLE: {
+    name: 'Reverse Tide', hue: 280,
+    damping: 0.92, inertia: 1.1, gustStrength: 0,
+    reverseMultiplier: -1, icon: '🔀'
+  }
+};
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let state = 'start';
+let score = 0;
+let bestScore = parseInt(localStorage.getItem(LS_KEY) || '0');
+let multiplier = 1;
+let multCharge = 0; // 0..100
+let gameTime = 0; // ms
+let lastTime = 0;
+let gameoverAt = 0;
+let stormMode = false;
+
+// Beam physics
+let beamAngle = 0; // radians
+let beamAV = 0;    // angular velocity
+let puckPos = 0;   // -1 (left) to +1 (right)
+let inDanger = false;
+let dangerTimer = 0;
+
+// Phase
+let currentPhase = 'BLUE';
+let phaseTimer = 0;
+let phaseDuration = 6000;
+let phaseSequence = ['BLUE', 'GREEN'];
+let phaseIdx = 0;
+
+// Safe window
+let safeWindow = Math.PI / 4; // half-angle
+
+// Gust
+let gustActive = false;
+let gustDir = 1;
+let gustTimer = 0;
+let gustDuration = 1200;
+let gustTelegraph = false;
+let gustTelegraphTimer = 0;
+let gustNextIn = 4000;
+
+// Pearl
+let pearl = null; // {x, collected}
+let pearlSpawnTimer = 0;
+let pearlSpawnInterval = 3000;
+
+// Multiplier
+let lastTapTime = 0;
+let tapCount = 0;
+let tapCountTimer = 0;
+
+// Near-miss SAVE
+let lastWasInDanger = false;
+let savePopup = null; // {text, x, y, life, maxLife}
+
+// Screen shake
+let shakeAmt = 0;
+let shakeDecay = 0.85;
+
+// Particles
+let particles = [];
+
+// HSL background cycle
+let bgHue = 200;
+let bgHueTarget = 200;
+
+// Challenge in URL
+let challengeScore = 0;
+try {
+  const url = new URL(window.location.href);
+  challengeScore = parseInt(url.searchParams.get('challenge') || '0');
+} catch(e) {}
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function rand(lo, hi) { return lo + Math.random() * (hi - lo); }
+function randInt(lo, hi) { return Math.floor(rand(lo, hi + 1)); }
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ─── Physics ──────────────────────────────────────────────────────────────────
+const BEAM_HALF = 140; // px half-length
+const BEAM_Y = H * 0.52;
+const PIVOT_X = W / 2;
+const PIVOT_Y = BEAM_Y;
+
+function puckWorldPos() {
+  const bx = PIVOT_X + Math.cos(beamAngle) * puckPos * BEAM_HALF;
+  const by = PIVOT_Y + Math.sin(beamAngle) * puckPos * BEAM_HALF;
+  return { x: bx, y: by };
+}
+
+function pearlWorldPos() {
+  if (!pearl) return null;
+  const bx = PIVOT_X + Math.cos(beamAngle) * pearl.x * BEAM_HALF;
+  const by = PIVOT_Y + Math.sin(beamAngle) * pearl.x * BEAM_HALF;
+  return { x: bx, y: by };
+}
+
+function updatePhysics(dt) {
+  const ph = PHASES[currentPhase];
+  // Torque from puck: position on beam creates torque
+  const torque = puckPos * 0.8 * ph.reverseMultiplier;
+  // Gust torque
+  let gustTorque = 0;
+  if (gustActive) {
+    gustTorque = gustDir * ph.gustStrength * 60;
+  }
+  // Angular acceleration
+  const angAccel = (torque + gustTorque) / ph.inertia;
+  beamAV += angAccel * dt * 60 * 0.0045;
+  beamAV *= Math.pow(ph.damping, dt * 60 / 60);
+  beamAngle += beamAV * dt * 60 * 0.016;
+  beamAngle = clamp(beamAngle, -Math.PI / 2, Math.PI / 2);
+}
+
+// ─── Phase Management ─────────────────────────────────────────────────────────
+function buildPhaseSequence() {
+  if (gameTime < 10000) {
+    phaseSequence = ['BLUE', 'GREEN'];
+  } else if (gameTime < 25000) {
+    phaseSequence = ['BLUE', 'GREEN', 'CORAL'];
+  } else if (gameTime < 45000) {
+    phaseSequence = ['BLUE', 'GREEN', 'CORAL', 'CORAL'];
+  } else {
+    phaseSequence = ['BLUE', 'GREEN', 'CORAL', 'PURPLE', 'CORAL'];
+    if (gameTime > 30000) shuffle(phaseSequence);
+  }
+}
+
+function nextPhase() {
+  buildPhaseSequence();
+  phaseIdx = (phaseIdx + 1) % phaseSequence.length;
+  currentPhase = phaseSequence[phaseIdx];
+  bgHueTarget = PHASES[currentPhase].hue;
+  // Duration decreases with time
+  phaseDuration = Math.max(4000, 9000 - gameTime * 0.04);
+  if (stormMode) phaseDuration *= 0.65;
+  phaseTimer = 0;
+  // Gust setup for CORAL
+  if (currentPhase === 'CORAL') {
+    gustNextIn = rand(800, 2000);
+    gustActive = false;
+    gustTelegraph = false;
+  }
+}
+
+// ─── Gust Management ─────────────────────────────────────────────────────────
+function updateGust(dt) {
+  if (currentPhase !== 'CORAL') {
+    gustActive = false;
+    gustTelegraph = false;
+    return;
+  }
+  if (gustActive) {
+    gustTimer += dt * 1000;
+    if (gustTimer >= gustDuration) {
+      gustActive = false;
+      gustTimer = 0;
+      gustNextIn = rand(1500, 3500);
+      if (stormMode) gustNextIn *= 0.6;
+    }
+  } else if (gustTelegraph) {
+    gustTelegraphTimer += dt * 1000;
+    if (gustTelegraphTimer >= 600) {
+      gustTelegraph = false;
+      gustTelegraphTimer = 0;
+      gustActive = true;
+      gustTimer = 0;
+      gustDir = Math.random() < 0.5 ? 1 : -1;
+    }
+  } else {
+    gustNextIn -= dt * 1000;
+    if (gustNextIn <= 0) {
+      gustTelegraph = true;
+      gustTelegraphTimer = 0;
+      gustDir = Math.random() < 0.5 ? 1 : -1;
+    }
+  }
+}
+
+// ─── Pearl Management ────────────────────────────────────────────────────────
+function spawnPearl() {
+  const x = (Math.random() < 0.5 ? -1 : 1) * rand(0.2, 0.85);
+  pearl = { x, collected: false, pulse: 0 };
+}
+
+function updatePearl(dt) {
+  if (!pearl) {
+    pearlSpawnTimer += dt * 1000;
+    let interval = pearlSpawnInterval;
+    if (stormMode) interval *= 0.6;
+    if (pearlSpawnTimer >= interval) {
+      pearlSpawnTimer = 0;
+      spawnPearl();
+      // Occasionally spawn pearl pair at 45s+
+      if (gameTime > 45000 && Math.random() < 0.3) {
+        // second pearl will spawn shortly after this one is collected
+      }
+    }
+    return;
+  }
+  pearl.pulse += dt * 4;
+  const pw = pearlWorldPos();
+  const pp = puckWorldPos();
+  const dx = pw.x - pp.x, dy = pw.y - pp.y;
+  if (Math.sqrt(dx * dx + dy * dy) < 22) {
+    // Collect
+    const pts = 50 * multiplier * (stormMode ? 2 : 1);
+    score += pts;
+    multCharge = Math.min(100, multCharge + 20);
+    spawnPearlParticles(pw.x, pw.y);
+    spawnText('+' + pts, pw.x, pw.y - 20, `hsl(${PHASES[currentPhase].hue},90%,70%)`);
+    pearl = null;
+    pearlSpawnTimer = 0;
+    pearlSpawnInterval = Math.max(1500, 3000 - gameTime * 0.02);
+    shakeAmt = Math.max(shakeAmt, 1.5);
+  }
+}
+
+// ─── Safe Window ─────────────────────────────────────────────────────────────
+function getSafeWindow() {
+  let sw = Math.PI / 4; // 45deg
+  if (gameTime > 10000) sw = lerp(Math.PI / 4, Math.PI / 6, Math.min(1, (gameTime - 10000) / 35000));
+  if (stormMode) sw *= 0.85;
+  return sw;
+}
+
+function getFailLimit() {
+  return getSafeWindow() + Math.PI / 8;
+}
+
+// ─── Multiplier ───────────────────────────────────────────────────────────────
+function updateMultiplier(dt, inSafe) {
+  if (inSafe) {
+    multCharge = Math.min(100, multCharge + dt * 8);
+  } else {
+    multCharge = Math.max(0, multCharge - dt * 25);
+  }
+  const newMult = Math.min(5, 1 + Math.floor(multCharge / 25));
+  if (newMult !== multiplier) {
+    multiplier = newMult;
+  }
+}
+
+// ─── Input ────────────────────────────────────────────────────────────────────
+function doTap() {
+  if (state === 'start') { startGame(); return; }
+  if (state === 'gameover') {
+    if (Date.now() - gameoverAt >= GAMEOVER_LOCKOUT) restartGame();
+    return;
+  }
+  if (state !== 'playing') return;
+
+  const now = Date.now();
+  // Spam detection
+  tapCountTimer -= (now - lastTapTime);
+  if (tapCountTimer < 0) tapCountTimer = 0;
+  tapCount++;
+  tapCountTimer += 600;
+  if (tapCount > 3 && tapCountTimer > 0) {
+    multCharge = Math.max(0, multCharge - 15);
+  }
+  lastTapTime = now;
+
+  // Anchor pulse: dash to opposite side
+  const prevPuck = puckPos;
+  puckPos = puckPos > 0 ? -1 : 1;
+  // Add splash impulse
+  const impulse = 0.055 * PHASES[currentPhase].reverseMultiplier;
+  beamAV += puckPos * impulse;
+
+  spawnTapParticles(puckWorldPos().x, puckWorldPos().y, PHASES[currentPhase].hue);
+  shakeAmt = Math.max(shakeAmt, 0.8);
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  doTap();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    doTap();
+  }
+});
+
+// ─── Game Flow ────────────────────────────────────────────────────────────────
+function startGame() {
+  state = 'playing';
+  score = 0;
+  multiplier = 1;
+  multCharge = 0;
+  gameTime = 0;
+  lastTime = 0;
+  beamAngle = 0;
+  beamAV = 0;
+  puckPos = 0;
+  inDanger = false;
+  dangerTimer = 0;
+  stormMode = false;
+  currentPhase = 'BLUE';
+  phaseTimer = 0;
+  phaseDuration = 9000;
+  phaseIdx = 0;
+  phaseSequence = ['BLUE', 'GREEN'];
+  gustActive = false;
+  gustTelegraph = false;
+  gustNextIn = 4000;
+  pearl = null;
+  pearlSpawnTimer = 0;
+  pearlSpawnInterval = 3000;
+  lastWasInDanger = false;
+  savePopup = null;
+  shakeAmt = 0;
+  particles = [];
+  bgHue = 200;
+  bgHueTarget = 200;
+  tapCount = 0;
+  tapCountTimer = 0;
+  lastTapTime = 0;
+}
+
+function restartGame() {
+  startGame();
+}
+
+function triggerGameOver() {
+  state = 'gameover';
+  gameoverAt = Date.now();
+  if (score > bestScore) {
+    bestScore = Math.floor(score);
+    localStorage.setItem(LS_KEY, bestScore);
+  }
+  shakeAmt = 8;
+  spawnFailParticles();
+}
+
+// ─── Particles ────────────────────────────────────────────────────────────────
+function spawnTapParticles(x, y, hue) {
+  for (let i = 0; i < 10; i++) {
+    const angle = rand(0, Math.PI * 2);
+    const speed = rand(1.5, 4.5);
+    particles.push({
+      type: 'bubble',
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1,
+      life: 1, maxLife: rand(0.4, 0.8),
+      r: rand(2, 5),
+      hue, alpha: 0.8
+    });
+  }
+}
+
+function spawnPearlParticles(x, y) {
+  for (let i = 0; i < 18; i++) {
+    const angle = rand(0, Math.PI * 2);
+    const speed = rand(2, 6);
+    particles.push({
+      type: 'glitter',
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1, maxLife: rand(0.5, 1.0),
+      r: rand(2, 4),
+      hue: rand(40, 60), alpha: 1
+    });
+  }
+  particles.push({
+    type: 'ring',
+    x, y, r: 5, maxR: 40,
+    life: 1, maxLife: 0.5,
+    hue: 50, alpha: 1
+  });
+}
+
+function spawnFailParticles() {
+  const cx = PIVOT_X, cy = PIVOT_Y;
+  for (let i = 0; i < 60; i++) {
+    const angle = rand(0, Math.PI * 2);
+    const speed = rand(2, 12);
+    particles.push({
+      type: 'bubble',
+      x: cx + rand(-20, 20),
+      y: cy + rand(-10, 10),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 3,
+      life: 1, maxLife: rand(0.8, 2.0),
+      r: rand(3, 10),
+      hue: rand(180, 220), alpha: 0.9
+    });
+  }
+  particles.push({
+    type: 'flash',
+    x: cx, y: cy,
+    life: 1, maxLife: 0.4,
+    hue: 0, alpha: 1
+  });
+}
+
+let popups = []; // floating text
+function spawnText(text, x, y, color) {
+  popups.push({ text, x, y, vy: -1.5, life: 1, maxLife: 1.2, color });
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt / p.maxLife;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    if (p.type === 'bubble' || p.type === 'glitter') {
+      p.x += p.vx * dt * 60 * 0.5;
+      p.y += p.vy * dt * 60 * 0.5;
+      p.vy += 0.05 * dt * 60 * 0.5;
+    } else if (p.type === 'ring') {
+      p.r = lerp(p.r, p.maxR, 0.12);
+    }
+  }
+  for (let i = popups.length - 1; i >= 0; i--) {
+    const p = popups[i];
+    p.life -= dt / p.maxLife;
+    p.y += p.vy * dt * 60 * 0.5;
+    if (p.life <= 0) popups.splice(i, 1);
+  }
+  if (savePopup) {
+    savePopup.life -= dt / savePopup.maxLife;
+    savePopup.y -= 0.5 * dt * 60 * 0.5;
+    if (savePopup.life <= 0) savePopup = null;
+  }
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.save();
+    const alpha = p.alpha * Math.max(0, p.life);
+    if (p.type === 'bubble') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+      ctx.strokeStyle = `hsla(${p.hue},80%,70%,${alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else if (p.type === 'glitter') {
+      ctx.fillStyle = `hsla(${p.hue},90%,80%,${alpha})`;
+      ctx.fillRect(p.x - p.r/2, p.y - p.r/2, p.r, p.r);
+    } else if (p.type === 'ring') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `hsla(${p.hue},90%,80%,${alpha * 0.8})`;
+      ctx.lineWidth = 3 * p.life;
+      ctx.stroke();
+    } else if (p.type === 'flash') {
+      const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 80);
+      gr.addColorStop(0, `rgba(255,255,255,${alpha * 0.8})`);
+      gr.addColorStop(1, `rgba(255,100,50,0)`);
+      ctx.fillStyle = gr;
+      ctx.fillRect(p.x - 80, p.y - 80, 160, 160);
+    }
+    ctx.restore();
+  }
+  for (const p of popups) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.font = 'bold 16px "Segoe UI", Arial';
+    ctx.fillStyle = p.color || '#fff';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.text, p.x, p.y);
+    ctx.restore();
+  }
+}
+
+// ─── Rendering ────────────────────────────────────────────────────────────────
+function drawBackground() {
+  bgHue = lerp(bgHue, bgHueTarget, 0.02);
+  const gr = ctx.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, `hsl(${bgHue},40%,6%)`);
+  gr.addColorStop(0.5, `hsl(${bgHue},50%,10%)`);
+  gr.addColorStop(1, `hsl(${bgHue},40%,7%)`);
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle water caustic lines
+  ctx.save();
+  ctx.globalAlpha = 0.04;
+  const t = Date.now() * 0.0003;
+  for (let i = 0; i < 8; i++) {
+    const y = ((i / 8 + t * 0.1) % 1) * H;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(W * 0.3, y - 20 * Math.sin(t + i), W * 0.7, y + 20 * Math.sin(t + i + 1), W, y);
+    ctx.strokeStyle = `hsl(${bgHue},70%,70%)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBeam() {
+  const ph = PHASES[currentPhase];
+  const safe = getSafeWindow();
+  const fail = getFailLimit();
+  const absAngle = Math.abs(beamAngle);
+  const inSafe = absAngle <= safe;
+  const inFail = absAngle > fail;
+
+  ctx.save();
+  ctx.translate(PIVOT_X, PIVOT_Y);
+
+  // Safe window arc (background)
+  ctx.beginPath();
+  ctx.arc(0, 0, BEAM_HALF + 30, -safe - Math.PI / 2, safe - Math.PI / 2);
+  ctx.strokeStyle = `hsla(${ph.hue},70%,60%,0.15)`;
+  ctx.lineWidth = 18;
+  ctx.stroke();
+
+  // Safe window arc (glow)
+  ctx.beginPath();
+  ctx.arc(0, 0, BEAM_HALF + 30, -safe - Math.PI / 2, safe - Math.PI / 2);
+  ctx.strokeStyle = `hsla(${ph.hue},80%,65%,0.35)`;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  // Fail arcs (red warning on each side past safe)
+  ctx.beginPath();
+  ctx.arc(0, 0, BEAM_HALF + 30, safe - Math.PI / 2, fail - Math.PI / 2);
+  ctx.strokeStyle = `hsla(0,90%,60%,${inFail ? 0.9 : 0.3})`;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, BEAM_HALF + 30, -fail - Math.PI / 2, -safe - Math.PI / 2);
+  ctx.strokeStyle = `hsla(0,90%,60%,${inFail ? 0.9 : 0.3})`;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Beam body
+  ctx.save();
+  ctx.translate(PIVOT_X, PIVOT_Y);
+  ctx.rotate(beamAngle);
+
+  // Beam gradient
+  const beamGr = ctx.createLinearGradient(-BEAM_HALF, 0, BEAM_HALF, 0);
+  beamGr.addColorStop(0, `hsla(${ph.hue},60%,35%,0.6)`);
+  beamGr.addColorStop(0.5, `hsla(${ph.hue},70%,55%,0.9)`);
+  beamGr.addColorStop(1, `hsla(${ph.hue},60%,35%,0.6)`);
+
+  ctx.beginPath();
+  ctx.roundRect(-BEAM_HALF, -7, BEAM_HALF * 2, 14, 7);
+  ctx.fillStyle = beamGr;
+  ctx.fill();
+  ctx.strokeStyle = `hsla(${ph.hue},80%,75%,0.8)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Danger flash overlay
+  if (inFail) {
+    const flashAlpha = 0.3 + 0.3 * Math.sin(Date.now() * 0.02);
+    ctx.beginPath();
+    ctx.roundRect(-BEAM_HALF, -7, BEAM_HALF * 2, 14, 7);
+    ctx.fillStyle = `rgba(255,60,60,${flashAlpha})`;
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  // Pivot circle
+  ctx.save();
+  ctx.translate(PIVOT_X, PIVOT_Y);
+  const pivGr = ctx.createRadialGradient(0, 0, 0, 0, 0, 12);
+  pivGr.addColorStop(0, `hsl(${ph.hue},80%,80%)`);
+  pivGr.addColorStop(1, `hsl(${ph.hue},60%,40%)`);
+  ctx.beginPath();
+  ctx.arc(0, 0, 12, 0, Math.PI * 2);
+  ctx.fillStyle = pivGr;
+  ctx.fill();
+  ctx.strokeStyle = `hsl(${ph.hue},90%,85%)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPuck() {
+  const ph = PHASES[currentPhase];
+  const pp = puckWorldPos();
+
+  ctx.save();
+  ctx.translate(pp.x, pp.y);
+
+  // Glow aura
+  const glowSize = 20 + 5 * Math.sin(Date.now() * 0.004);
+  const auraGr = ctx.createRadialGradient(0, 0, 0, 0, 0, glowSize);
+  auraGr.addColorStop(0, `hsla(${ph.hue},90%,80%,0.5)`);
+  auraGr.addColorStop(1, `hsla(${ph.hue},90%,80%,0)`);
+  ctx.beginPath();
+  ctx.arc(0, 0, glowSize, 0, Math.PI * 2);
+  ctx.fillStyle = auraGr;
+  ctx.fill();
+
+  // Puck body
+  const puckGr = ctx.createRadialGradient(-4, -4, 0, 0, 0, 14);
+  puckGr.addColorStop(0, `hsl(${ph.hue},90%,85%)`);
+  puckGr.addColorStop(0.6, `hsl(${ph.hue},80%,60%)`);
+  puckGr.addColorStop(1, `hsl(${ph.hue},70%,40%)`);
+  ctx.beginPath();
+  ctx.arc(0, 0, 14, 0, Math.PI * 2);
+  ctx.fillStyle = puckGr;
+  ctx.fill();
+  ctx.strokeStyle = `hsl(${ph.hue},90%,90%)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Anchor icon (simple cross)
+  ctx.strokeStyle = `hsla(${ph.hue},20%,20%,0.7)`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -6); ctx.lineTo(0, 6);
+  ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawPearl() {
+  if (!pearl) return;
+  const pw = pearlWorldPos();
+  const ph = PHASES[currentPhase];
+  const pulse = 1 + 0.15 * Math.sin(pearl.pulse);
+
+  ctx.save();
+  ctx.translate(pw.x, pw.y);
+  ctx.scale(pulse, pulse);
+
+  const gr = ctx.createRadialGradient(-3, -3, 0, 0, 0, 9);
+  gr.addColorStop(0, '#fff');
+  gr.addColorStop(0.4, `hsl(${ph.hue + 40},80%,85%)`);
+  gr.addColorStop(1, `hsl(${ph.hue},70%,60%)`);
+  ctx.beginPath();
+  ctx.arc(0, 0, 9, 0, Math.PI * 2);
+  ctx.fillStyle = gr;
+  ctx.fill();
+  ctx.strokeStyle = `hsla(${ph.hue},90%,90%,0.8)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawGustArrow() {
+  if (!gustTelegraph) return;
+  const ph = PHASES[currentPhase];
+  const progress = gustTelegraphTimer / 600;
+  const alpha = 0.4 + 0.6 * progress;
+  const x = W / 2 + gustDir * 60;
+  const y = H * 0.35;
+  const size = 20 + 10 * progress;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.scale(gustDir, 1);
+
+  ctx.beginPath();
+  ctx.moveTo(-size, 0);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(0, -size / 2);
+  ctx.lineTo(size * 0.7, 0);
+  ctx.lineTo(0, size / 2);
+  ctx.lineTo(0, 0);
+  ctx.fillStyle = `hsl(${ph.hue},80%,65%)`;
+  ctx.fill();
+  ctx.strokeStyle = `hsl(${ph.hue},90%,80%)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Label
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = 'bold 13px "Segoe UI", Arial';
+  ctx.fillStyle = `hsl(${ph.hue},80%,75%)`;
+  ctx.textAlign = 'center';
+  ctx.fillText('GUST!', W / 2, y - size - 5);
+  ctx.restore();
+}
+
+function drawPhaseLabel() {
+  const ph = PHASES[currentPhase];
+  const x = W / 2;
+  const y = 70;
+
+  ctx.save();
+  ctx.font = 'bold 14px "Segoe UI", Arial';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = `hsla(${ph.hue},80%,75%,0.9)`;
+  ctx.fillText(`${ph.icon} ${ph.name}`, x, y);
+  if (stormMode) {
+    ctx.fillStyle = `hsla(40,90%,75%,${0.7 + 0.3 * Math.sin(Date.now() * 0.006)})`;
+    ctx.font = 'bold 12px "Segoe UI", Arial';
+    ctx.fillText('⚡ STORM MODE', x, y + 18);
+  }
+  ctx.restore();
+}
+
+function drawHUD() {
+  const ph = PHASES[currentPhase];
+
+  // Score
+  ctx.save();
+  ctx.font = 'bold 32px "Segoe UI", Arial';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = `hsl(${ph.hue},80%,80%)`;
+  ctx.fillText(Math.floor(score).toString(), W / 2, 40);
+
+  // Best
+  ctx.font = '12px "Segoe UI", Arial';
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.fillText('BEST ' + bestScore, W / 2, 56);
+  ctx.restore();
+
+  // Multiplier bar
+  const barW = 120, barH = 8;
+  const barX = W / 2 - barW / 2;
+  const barY = H - 50;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.roundRect(barX, barY, barW, barH, 4);
+  ctx.fill();
+
+  const fillW = (multCharge / 100) * barW;
+  if (fillW > 0) {
+    const barGr = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    barGr.addColorStop(0, `hsl(${ph.hue},80%,55%)`);
+    barGr.addColorStop(1, `hsl(${ph.hue + 40},90%,70%)`);
+    ctx.fillStyle = barGr;
+    ctx.beginPath();
+    ctx.roundRect(barX, barY, fillW, barH, 4);
+    ctx.fill();
+  }
+
+  ctx.font = 'bold 11px "Segoe UI", Arial';
+  ctx.fillStyle = `hsl(${ph.hue},80%,75%)`;
+  ctx.textAlign = 'center';
+  ctx.fillText(`×${multiplier}`, W / 2, barY - 5);
+  ctx.restore();
+
+  // Phase timer bar (thin line at top)
+  const phaseFrac = phaseTimer / phaseDuration;
+  ctx.save();
+  ctx.fillStyle = `hsla(${ph.hue},70%,60%,0.5)`;
+  ctx.fillRect(0, 2, (1 - phaseFrac) * W, 3);
+  ctx.restore();
+
+  // Save popup
+  if (savePopup) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, savePopup.life);
+    ctx.font = 'bold 22px "Segoe UI", Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7fff7f';
+    ctx.shadowColor = '#00ff80';
+    ctx.shadowBlur = 12;
+    ctx.fillText(savePopup.text, savePopup.x, savePopup.y);
+    ctx.restore();
+  }
+}
+
+function drawStartScreen() {
+  const ph = PHASES['BLUE'];
+  const t = Date.now() * 0.001;
+
+  // Title
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 42px "Segoe UI", Arial';
+  ctx.fillStyle = `hsl(${200 + 20 * Math.sin(t * 0.5)},80%,70%)`;
+  ctx.shadowColor = `hsl(200,80%,60%)`;
+  ctx.shadowBlur = 20;
+  ctx.fillText('AQUA TILTER', W / 2, H * 0.28);
+  ctx.shadowBlur = 0;
+  ctx.font = '16px "Segoe UI", Arial';
+  ctx.fillStyle = 'rgba(170,220,255,0.7)';
+  ctx.fillText('Tide Locks', W / 2, H * 0.28 + 30);
+  ctx.restore();
+
+  // Description
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.font = '14px "Segoe UI", Arial';
+  ctx.fillStyle = 'rgba(150,200,240,0.85)';
+  const lines = [
+    'Tap to pulse the anchor puck.',
+    'Keep the beam in the glowing safe zone.',
+    'Collect pearls • Ride the tides • Survive!'
+  ];
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, H * 0.42 + i * 22));
+  ctx.restore();
+
+  // Tap to start
+  const pulse = 0.7 + 0.3 * Math.sin(t * 2);
+  ctx.save();
+  ctx.globalAlpha = pulse;
+  ctx.font = 'bold 20px "Segoe UI", Arial';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#aaddff';
+  ctx.fillText('▶  TAP TO START', W / 2, H * 0.62);
+  ctx.restore();
+
+  // Challenge badge
+  if (challengeScore > 0) {
+    ctx.save();
+    ctx.font = 'bold 14px "Segoe UI", Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd700';
+    ctx.fillText(`🏆 Beat ${challengeScore} to win!`, W / 2, H * 0.70);
+    ctx.restore();
+  }
+
+  // Controls hint
+  ctx.save();
+  ctx.font = '12px "Segoe UI", Arial';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(100,150,200,0.5)';
+  ctx.fillText('Tap / Click / Space / Enter', W / 2, H * 0.78);
+  ctx.restore();
+}
+
+function drawGameOverScreen() {
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,5,15,0.75)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  ctx.save();
+  ctx.textAlign = 'center';
+
+  // Splash
+  ctx.font = 'bold 36px "Segoe UI", Arial';
+  ctx.fillStyle = '#ff6060';
+  ctx.shadowColor = '#ff0000';
+  ctx.shadowBlur = 15;
+  ctx.fillText('BEAM BROKEN!', W / 2, H * 0.3);
+  ctx.shadowBlur = 0;
+
+  // Score
+  ctx.font = 'bold 54px "Segoe UI", Arial';
+  ctx.fillStyle = '#aaddff';
+  ctx.fillText(Math.floor(score).toString(), W / 2, H * 0.44);
+
+  ctx.font = '16px "Segoe UI", Arial';
+  ctx.fillStyle = 'rgba(150,200,255,0.6)';
+  ctx.fillText('SCORE', W / 2, H * 0.44 + 22);
+
+  // Best
+  ctx.font = 'bold 20px "Segoe UI", Arial';
+  ctx.fillStyle = score >= bestScore ? '#ffd700' : 'rgba(150,200,255,0.5)';
+  ctx.fillText((score >= bestScore ? '★ NEW BEST! ' : 'BEST ') + bestScore, W / 2, H * 0.54);
+
+  // Challenge
+  if (challengeScore > 0) {
+    const beat = Math.floor(score) > challengeScore;
+    ctx.font = 'bold 15px "Segoe UI", Arial';
+    ctx.fillStyle = beat ? '#7fff7f' : '#ff9090';
+    ctx.fillText(beat ? `✔ Beat ${challengeScore}!` : `✘ Needed ${challengeScore}`, W / 2, H * 0.60);
+  }
+
+  // Retry
+  const lockout = Date.now() - gameoverAt;
+  if (lockout >= GAMEOVER_LOCKOUT) {
+    const pulse = 0.7 + 0.3 * Math.sin(Date.now() * 0.004);
+    ctx.globalAlpha = pulse;
+    ctx.font = 'bold 20px "Segoe UI", Arial';
+    ctx.fillStyle = '#aaddff';
+    ctx.fillText('▶  TAP TO RETRY', W / 2, H * 0.70);
+    ctx.globalAlpha = 1;
+  } else {
+    const frac = lockout / GAMEOVER_LOCKOUT;
+    ctx.font = '14px "Segoe UI", Arial';
+    ctx.fillStyle = 'rgba(150,200,255,0.4)';
+    ctx.fillText('...', W / 2, H * 0.70);
+  }
+
+  // Share buttons
+  ctx.restore();
+  drawShareButtons();
+}
+
+let shareBtn = { x: W/2 - 70, y: H * 0.77, w: 130, h: 38 };
+function drawShareButtons() {
+  ctx.save();
+  ctx.textAlign = 'center';
+
+  // Share / Challenge button
+  const bx = shareBtn.x, by = shareBtn.y, bw = shareBtn.w, bh = shareBtn.h;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 10);
+  ctx.fillStyle = 'rgba(0,140,255,0.25)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,180,255,0.6)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.font = 'bold 14px "Segoe UI", Arial';
+  ctx.fillStyle = '#aaddff';
+  ctx.fillText('📤 Share Score', bx + bw / 2, by + bh / 2 + 5);
+
+  ctx.restore();
+}
+
+function handleShareTap(tapX, tapY) {
+  if (state !== 'gameover') return false;
+  const b = shareBtn;
+  if (tapX >= b.x && tapX <= b.x + b.w && tapY >= b.y && tapY <= b.y + b.h) {
+    doShare();
+    return true;
+  }
+  return false;
+}
+
+function doShare() {
+  const url = `${location.origin}${location.pathname}?challenge=${Math.floor(score)}`;
+  const text = `I scored ${Math.floor(score)} in Aqua Tilter! Can you beat it?`;
+  if (navigator.share) {
+    navigator.share({ title: 'Aqua Tilter', text, url }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(`${text}\n${url}`).then(() => {
+      spawnText('Copied!', W / 2, H * 0.73, '#7fff7f');
+    }).catch(() => {
+      spawnText('Score: ' + Math.floor(score), W / 2, H * 0.73, '#aaddff');
+    });
+  }
+}
+
+// Override pointerdown to check share button first
+canvas.removeEventListener('pointerdown', doTap);
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width;
+  const scaleY = H / rect.height;
+  const tapX = (e.clientX - rect.left) * scaleX;
+  const tapY = (e.clientY - rect.top) * scaleY;
+  if (!handleShareTap(tapX, tapY)) {
+    doTap();
+  }
+});
+
+// ─── Main Loop ────────────────────────────────────────────────────────────────
+function update(dt) {
+  if (state !== 'playing') return;
+
+  gameTime += dt * 1000;
+  phaseTimer += dt * 1000;
+
+  // Storm mode
+  if (gameTime > 75000 && !stormMode) stormMode = true;
+
+  // Phase transition
+  if (phaseTimer >= phaseDuration) {
+    nextPhase();
+  }
+
+  // Physics
+  updatePhysics(dt);
+  updateGust(dt);
+  updatePearl(dt);
+
+  // Safe/danger check
+  const safe = getSafeWindow();
+  const fail = getFailLimit();
+  const absAngle = Math.abs(beamAngle);
+  const newInDanger = absAngle > fail;
+  const inSafe = absAngle <= safe;
+
+  // Near-miss SAVE detection
+  if (lastWasInDanger && !newInDanger) {
+    const saveBonus = Math.floor(80 * multiplier * (stormMode ? 2 : 1));
+    score += saveBonus;
+    savePopup = { text: 'SAVE! +' + saveBonus, x: W / 2, y: H * 0.38, life: 1, maxLife: 1.5 };
+    shakeAmt = Math.max(shakeAmt, 2);
+  }
+  lastWasInDanger = newInDanger;
+
+  // Danger timer
+  if (newInDanger) {
+    dangerTimer += dt * 1000;
+    if (dangerTimer >= FAIL_GRACE) {
+      triggerGameOver();
+      return;
+    }
+  } else {
+    dangerTimer = Math.max(0, dangerTimer - dt * 2000);
+  }
+  inDanger = newInDanger;
+
+  // Score
+  if (inSafe) {
+    score += dt * 60 * multiplier * (stormMode ? 1.5 : 1);
+  }
+
+  // Multiplier
+  updateMultiplier(dt, inSafe);
+
+  // Screen shake decay
+  shakeAmt *= Math.pow(shakeDecay, dt * 60);
+  if (shakeAmt < 0.1) shakeAmt = 0;
+
+  // Particles
+  updateParticles(dt);
+}
+
+function render() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Screen shake
+  ctx.save();
+  if (shakeAmt > 0.1) {
+    const sx = (Math.random() - 0.5) * shakeAmt * 2;
+    const sy = (Math.random() - 0.5) * shakeAmt * 2;
+    ctx.translate(sx, sy);
+  }
+
+  drawBackground();
+
+  if (state === 'start') {
+    drawStartScreen();
+    // Draw decorative beam on start
+    ctx.save();
+    ctx.translate(PIVOT_X, PIVOT_Y);
+    const demoAngle = 0.1 * Math.sin(Date.now() * 0.001);
+    ctx.rotate(demoAngle);
+    const gr = ctx.createLinearGradient(-BEAM_HALF, 0, BEAM_HALF, 0);
+    gr.addColorStop(0, 'hsla(200,60%,35%,0.4)');
+    gr.addColorStop(0.5, 'hsla(200,70%,55%,0.7)');
+    gr.addColorStop(1, 'hsla(200,60%,35%,0.4)');
+    ctx.beginPath();
+    ctx.roundRect(-BEAM_HALF, -7, BEAM_HALF * 2, 14, 7);
+    ctx.fillStyle = gr;
+    ctx.fill();
+    ctx.strokeStyle = 'hsla(200,80%,75%,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  } else if (state === 'playing') {
+    drawBeam();
+    drawPearl();
+    drawPuck();
+    drawGustArrow();
+    drawPhaseLabel();
+    drawHUD();
+    drawParticles();
+  } else if (state === 'gameover') {
+    drawBeam();
+    drawParticles();
+    drawGameOverScreen();
+  }
+
+  ctx.restore();
+}
+
+function loop(timestamp) {
+  if (lastTime === 0) lastTime = timestamp;
+  const rawDt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+  const dt = Math.min(rawDt, 0.05); // cap at 50ms
+
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
